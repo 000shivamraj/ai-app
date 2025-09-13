@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Dynamic Hexa</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* A simple animation for the status dot */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .animate-pulse-fast {
+            animation: pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        /* Custom styles for the hexagon logo */
+        .hexagon {
+            position: relative;
+            width: 50px;
+            height: 28.87px;
+            background-color: #0891b2; /* cyan-600 */
+            margin: 14.43px 0;
+            border-left: solid 3px #0e7490; /* cyan-700 */
+            border-right: solid 3px #0e7490; /* cyan-700 */
+        }
+        .hexagon:before,
+        .hexagon:after {
+            content: "";
+            position: absolute;
+            z-index: 1;
+            width: 35.36px;
+            height: 35.36px;
+            -webkit-transform: scaleY(0.5774) rotate(-45deg);
+            -ms-transform: scaleY(0.5774) rotate(-45deg);
+            transform: scaleY(0.5774) rotate(-45deg);
+            background-color: inherit;
+            left: 4.3223px;
+            border-top: solid 3px #0e7490;
+            border-right: solid 3px #0e7490;
+        }
+        .hexagon:before {
+            top: -17.6777px;
+        }
+        .hexagon:after {
+            bottom: -17.6777px;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 font-sans">
+    <div class="container mx-auto p-4 md:p-8">
+
+        <!-- Header -->
+        <header class="flex items-center justify-between mb-8">
+            <div class="flex items-center gap-4">
+                <div class="hexagon"></div>
+                <h1 class="text-3xl font-bold text-slate-800">The Dynamic Hexa</h1>
+            </div>
+            <div class="flex items-center gap-3">
+                <span id="status-text" class="font-semibold text-slate-600">Initializing...</span>
+                <span id="status-dot" class="h-4 w-4 bg-yellow-400 rounded-full"></span>
+            </div>
+        </header>
+
+        <main>
+            <!-- Current Vitals Section -->
+            <section id="vitals" class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <!-- Heart Rate Card -->
+                <div id="hr-card" class="bg-white p-6 rounded-2xl shadow-md transition-all duration-300 border-2 border-transparent">
+                    <h2 class="text-lg font-semibold text-slate-500 mb-2">Heart Rate</h2>
+                    <p class="text-5xl font-bold text-slate-800"><span id="hr-value">--</span> BPM</p>
+                    <p class="text-sm text-slate-400">Normal: 60-100 BPM</p>
+                </div>
+                <!-- SpO2 Card -->
+                <div id="spo2-card" class="bg-white p-6 rounded-2xl shadow-md transition-all duration-300 border-2 border-transparent">
+                    <h2 class="text-lg font-semibold text-slate-500 mb-2">SpO₂</h2>
+                    <p class="text-5xl font-bold text-slate-800"><span id="spo2-value">--</span> %</p>
+                     <p class="text-sm text-slate-400">Normal: 95-100 %</p>
+                </div>
+                <!-- Body Temperature Card -->
+                <div id="temp-card" class="bg-white p-6 rounded-2xl shadow-md transition-all duration-300 border-2 border-transparent">
+                    <h2 class="text-lg font-semibold text-slate-500 mb-2">Body Temperature</h2>
+                    <p class="text-5xl font-bold text-slate-800"><span id="temp-value">--</span> &deg;C</p>
+                    <p class="text-sm text-slate-400">Normal: 36.5-37.5 &deg;C</p>
+                </div>
+            </section>
+
+            <!-- Alert Log Section -->
+            <section id="alerts">
+                <h2 class="text-2xl font-bold text-slate-700 mb-4">Event Log</h2>
+                <div class="bg-white p-4 rounded-2xl shadow-md min-h-[200px]">
+                    <div id="alert-log" class="space-y-3">
+                        <p class="text-slate-500">No events to show. System is monitoring...</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+    </div>
+
+    <script>
+        // --- JavaScript logic to replace the Python backend ---
+
+        // DOM Element References
+        const hrValueEl = document.getElementById('hr-value');
+        const spo2ValueEl = document.getElementById('spo2-value');
+        const tempValueEl = document.getElementById('temp-value');
+
+        const hrCardEl = document.getElementById('hr-card');
+        const spo2CardEl = document.getElementById('spo2-card');
+        const tempCardEl = document.getElementById('temp-card');
+        
+        const statusTextEl = document.getElementById('status-text');
+        const statusDotEl = document.getElementById('status-dot');
+
+        const alertLogEl = document.getElementById('alert-log');
+        let isInitialLog = true;
+        
+        // Configuration for Normal Health Ranges
+        const NORMAL_HEART_RATE_RANGE = { min: 60, max: 100 };
+        const NORMAL_SPO2_RANGE = { min: 95, max: 100 };
+        const NORMAL_TEMP_RANGE = { min: 36.5, max: 37.5 };
+
+        /**
+         * Simulates generating health data from a hardware device.
+         * Replaces the Python Flask API.
+         */
+        function generateHealthData() {
+            let heart_rate, spo2, temperature;
+            const isAbnormal = Math.random() < 0.15; // 15% chance of an abnormal reading
+
+            if (isAbnormal) {
+                const metricToAlter = ['hr', 'spo2', 'temp'][Math.floor(Math.random() * 3)];
+                
+                heart_rate = (metricToAlter === 'hr')
+                    ? [Math.floor(Math.random() * 11) + 45, Math.floor(Math.random() * 16) + 105][Math.floor(Math.random() * 2)]
+                    : Math.floor(Math.random() * (NORMAL_HEART_RATE_RANGE.max - NORMAL_HEART_RATE_RANGE.min + 1)) + NORMAL_HEART_RATE_RANGE.min;
+                
+                spo2 = (metricToAlter === 'spo2')
+                    ? Math.floor(Math.random() * 5) + 90
+                    : Math.floor(Math.random() * (NORMAL_SPO2_RANGE.max - NORMAL_SPO2_RANGE.min + 1)) + NORMAL_SPO2_RANGE.min;
+                    
+                temperature = (metricToAlter === 'temp')
+                    ? [Math.random() * (36.2 - 35.5) + 35.5, Math.random() * (38.5 - 37.8) + 37.8][Math.floor(Math.random() * 2)]
+                    : Math.random() * (NORMAL_TEMP_RANGE.max - NORMAL_TEMP_RANGE.min) + NORMAL_TEMP_RANGE.min;
+            } else {
+                // Generate normal data
+                heart_rate = Math.floor(Math.random() * (NORMAL_HEART_RATE_RANGE.max - NORMAL_HEART_RATE_RANGE.min + 1)) + NORMAL_HEART_RATE_RANGE.min;
+                spo2 = Math.floor(Math.random() * (NORMAL_SPO2_RANGE.max - NORMAL_SPO2_RANGE.min + 1)) + NORMAL_SPO2_RANGE.min;
+                temperature = Math.random() * (NORMAL_TEMP_RANGE.max - NORMAL_TEMP_RANGE.min) + NORMAL_TEMP_RANGE.min;
+            }
+            
+            return { heart_rate, spo2, temperature };
+        }
+
+        /**
+         * Checks vitals against normal ranges and updates UI accordingly.
+         * This logic is directly from the flowchart.
+         */
+        function checkVitalsAndAlert(data) {
+            const { heart_rate, spo2, temperature } = data;
+            let isNormal = true;
+
+            // Reset card styles
+            hrCardEl.classList.remove('border-red-500', 'bg-red-50');
+            spo2CardEl.classList.remove('border-red-500', 'bg-red-50');
+            tempCardEl.classList.remove('border-red-500', 'bg-red-50');
+            
+            // Check Heart Rate
+            if (heart_rate < NORMAL_HEART_RATE_RANGE.min || heart_rate > NORMAL_HEART_RATE_RANGE.max) {
+                isNormal = false;
+                hrCardEl.classList.add('border-red-500', 'bg-red-50');
+                logAlert(`Abnormal Heart Rate detected: ${heart_rate} BPM`);
+            }
+            
+            // Check SpO2
+            if (spo2 < NORMAL_SPO2_RANGE.min) {
+                isNormal = false;
+                spo2CardEl.classList.add('border-red-500', 'bg-red-50');
+                logAlert(`Low SpO2 detected: ${spo2}%`);
+            }
+
+            // Check Body Temperature
+            if (temperature < NORMAL_TEMP_RANGE.min || temperature > NORMAL_TEMP_RANGE.max) {
+                isNormal = false;
+                tempCardEl.classList.add('border-red-500', 'bg-red-50');
+                logAlert(`Abnormal Body Temperature detected: ${temperature.toFixed(1)}°C`);
+            }
+            
+            return isNormal;
+        }
+
+        /**
+         * Adds an alert message to the event log.
+         */
+        function logAlert(message) {
+            if (isInitialLog) {
+                alertLogEl.innerHTML = ''; // Clear initial "monitoring" message
+                isInitialLog = false;
+            }
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            logEntry.className = 'flex items-start gap-3 p-2 bg-red-50 rounded-lg';
+            logEntry.innerHTML = `
+                <div class="w-5 h-5 flex-shrink-0 mt-1 bg-red-500 text-white flex items-center justify-center rounded-full text-xs font-bold">!</div>
+                <div>
+                    <p class="font-semibold text-red-800">${message}</p>
+                    <p class="text-xs text-slate-500">${timestamp}</p>
+                </div>
+            `;
+            alertLogEl.prepend(logEntry); // Add new alerts to the top of the log
+        }
+
+        /**
+         * Main function to update the entire dashboard.
+         */
+        function updateDashboard() {
+            const data = generateHealthData();
+            
+            // Update UI with new values
+            hrValueEl.textContent = data.heart_rate;
+            spo2ValueEl.textContent = data.spo2;
+            tempValueEl.textContent = data.temperature.toFixed(1);
+
+            // Check vitals and update overall status
+            const isNormal = checkVitalsAndAlert(data);
+            
+            if (isNormal) {
+                statusTextEl.textContent = "All Systems Normal";
+                statusDotEl.className = "h-4 w-4 bg-green-500 rounded-full animate-pulse-fast";
+            } else {
+                statusTextEl.textContent = "Alert Detected!";
+                statusDotEl.className = "h-4 w-4 bg-red-500 rounded-full animate-pulse-fast";
+            }
+        }
+
+        // --- Start the Application ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Update the dashboard immediately on page load
+            updateDashboard();
+            // Then, continue updating every 3 seconds to simulate a live feed
+            setInterval(updateDashboard, 3000);
+        });
+    </script>
+</body>
+</html>
